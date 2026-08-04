@@ -1,0 +1,21 @@
+## ScrapGaadi — hide .php extension from URLs
+## Effect: /index.php becomes accessible (and should be LINKED) as /index or /
+
+RewriteEngine On
+
+# 1) If someone types the .php URL directly, redirect (301) to the clean URL
+#    so there is only ONE canonical URL per page (good for SEO too).
+RewriteCond %{THE_REQUEST} \s/+([^?\s]+)\.php[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# 2) Internally rewrite the clean URL back to the real .php file
+#    so the server still finds and executes it.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^([^/]+)/?$ $1.php [L]
+
+# 3) Treat /index the same as / (homepage)
+DirectoryIndex index.php
+
+# 4) Optional: custom error pages (uncomment and create these files if you add them)
+# ErrorDocument 404 /404.php
